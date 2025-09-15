@@ -11,8 +11,10 @@ class Role
 {
     public function handle(Request $request, Closure $next, $role)
     {
+        // Cek guard petugas (admin atau petugas)
         if (Auth::guard('petugas')->check()) {
-            if (Auth::guard('petugas')->user()->level === $role) {
+            $userLevel = Auth::guard('petugas')->user()->level;
+            if (in_array($userLevel, ['admin', 'petugas'])) {
                 return $next($request);
             }
             return redirect('/login/petugas')->with('error', 'Unauthorized access for this role');
@@ -23,9 +25,9 @@ class Role
             return $next($request);
         }
 
-        // Fallback ke login yang sesuai dengan guard
+        // Fallback ke login yang sesuai
         if ($request->is('login/petugas')) {
-            return redirect('/login/petugas')->with('error', 'Please login as a petugas');
+            return redirect('/login/petugas')->with('error', 'Please login as a petugas or admin');
         }
         return redirect('/login/masyarakat')->with('error', 'Please login as a masyarakat');
     }

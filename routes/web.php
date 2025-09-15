@@ -5,7 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PengaduanController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('auth.choose-login');
 });
 
 // Login
@@ -44,6 +44,12 @@ Route::middleware(['auth:petugas', 'role:admin'])->group(function () {
     Route::post('/pengaduan/{id_pengaduan}/tanggapan', [PengaduanController::class, 'storeTanggapan'])->name('pengaduan.storeTanggapan');
     Route::get('/laporan', [PengaduanController::class, 'generateLaporan'])->name('laporan.generate');
     Route::patch('/pengaduan/{id_pengaduan}/verify', [PengaduanController::class, 'verify'])->name('pengaduan.verify');
+    Route::patch('/pengaduan/{id_pengaduan}/validate', [PengaduanController::class, 'validatePengaduan'])->name('pengaduan.validate');
+    Route::get('/generate-laporan', [PengaduanController::class, 'generateLaporan'])->name('generate.laporan')->middleware('auth:petugas');
+});
+
+Route::middleware(['auth:petugas', 'auth:admin'])->group(function () {
+    Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
 });
 
 Route::middleware(['auth:petugas', 'role:petugas'])->group(function () {
@@ -53,5 +59,6 @@ Route::middleware(['auth:petugas', 'role:petugas'])->group(function () {
     Route::get('/pengaduan/{id_pengaduan}/detail', [PengaduanController::class, 'show'])->name('pengaduan.show'); // Diubah path untuk hindari konflik
     Route::post('/pengaduan/{id_pengaduan}/tanggapan', [PengaduanController::class, 'storeTanggapan'])->name('pengaduan.storeTanggapan');
     Route::patch('/pengaduan/{id_pengaduan}/verify', [PengaduanController::class, 'verify'])->name('pengaduan.verify');
+    Route::patch('/pengaduan/{id_pengaduan}/validate', [PengaduanController::class, 'validatePengaduan'])->name('pengaduan.validate');
 });
 

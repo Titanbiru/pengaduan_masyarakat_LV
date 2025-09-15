@@ -7,6 +7,7 @@ use App\Models\Pengaduan;
 use App\Models\Tanggapan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PengaduanController extends Controller
 {
@@ -46,7 +47,23 @@ class PengaduanController extends Controller
 
     public function index()
     {
-        $pengaduan = Pengaduan::with('masyarakat')->get();
+        $query = Pengaduan::with('masyarakat');
+
+        // Debug parameter yang diterima
+        $tanggal = request()->has('tanggal') && !empty(request('tanggal')) ? request('tanggal') : null;
+        $status = request()->has('status') && !empty(request('status')) ? request('status') : null;
+
+        // Filter berdasarkan tanggal
+        if ($tanggal) {
+            $query->whereDate('tgl_pengaduan', $tanggal);
+        }
+
+        // Filter berdasarkan status
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        $pengaduan = $query->get();
         return view('petugas.pengaduan-index', compact('pengaduan'));
     }
 
@@ -78,6 +95,22 @@ class PengaduanController extends Controller
         // Update status pengaduan menjadi 'proses'
 
         return redirect()->route('pengaduan.index')->with('success', 'Tanggapan berhasil dikirim.');
+    }
+
+    public function verify($id_pengaduan)
+    {
+        $pengaduan = Pengaduan::findOrFail($id_pengaduan);
+        $pengaduan->status = 'verified'; // Ubah menjadi 'verified' atau sesuai kebutuhan
+        $pengaduan->save();
+        return redirect()->route('pengaduan.index')->with('success', 'Pengaduan berhasil diverifikasi.');
+    }
+
+    public function validatePengaduan($id_pengaduan)
+    {
+        $pengaduan = Pengaduan::findOrFail($id_pengaduan);
+        $pengaduan->status = 'completed'; // Ubah menjadi 'completed' atau sesuai
+        $pengaduan->save();
+        return redirect()->route('pengaduan.index')->with('success', 'Pengaduan berhasil divalidasi.');
     }
 
     public function dashboardMasyarakat(Request $request)
@@ -155,18 +188,9 @@ class PengaduanController extends Controller
     }
         public function generateLaporan()
     {
-        $pengaduan = Pengaduan::with('masyarakat')->get();
+        $pengaduan = Pengaduan::with('masyarakat', 'tanggapan.petugas')->get();
         $pdf = \PDF::loadView('admin.laporan-pengaduan', compact('pengaduan'));
         return $pdf->download('laporan-pengaduan.pdf');
-    }
-
-        public function verify($id_pengaduan)
-    {
-        $pengaduan = Pengaduan::findOrFail($id_pengaduan);
-        $pengaduan->status = 'proses';
-        $pengaduan->save();
-
-        return redirect()->route('pengaduan.index')->with('success', 'Pengaduan telah diverifikasi.');
     }
 
         public function destroy($id_pengaduan)

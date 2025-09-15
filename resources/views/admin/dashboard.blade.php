@@ -17,8 +17,9 @@
     @else
         <p style="color: red; padding: 10px; border: 1px solid red;">Data statistik tidak tersedia.</p>
     @endif
-    <a href="{{route('register.petugas')}}">Registrasi Petugas</a>
-    <a href="{{ route('pengaduan.index') }}">Lihat Pengaduan</a>
+    <a href="{{route('register.petugas')}}">Registrasi Petugas</a> <br>
+    <a href="{{ route('pengaduan.index') }}">Lihat Pengaduan</a> <br>
+    <a href="{{ route('generate.laporan') }}">Generate Laporan PDF</a>
     <form action="{{ route('logout') }}" method="POST">
         @csrf
         <button type="submit">Logout</button>
